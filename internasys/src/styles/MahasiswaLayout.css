@@ -1,0 +1,323 @@
+
+.mhs-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fb;
+  font-family: "Inter", Arial, sans-serif;
+  color: #172b4d;
+}
+
+.mhs-sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: #ffffff;
+  border-right: 1px solid #e5eaf2;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 100;
+}
+
+.mhs-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 25px 20px;
+  border-bottom: 1px solid #e5eaf2;
+  color: #2563eb;
+}
+
+.mhs-brand h2 {
+  margin: 0;
+  font-size: 21px;
+  color: #172b4d;
+}
+
+.mhs-brand span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.mhs-menu-label {
+  margin: 25px 20px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 1px;
+}
+
+.mhs-nav {
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mhs-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  text-decoration: none;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.mhs-nav-item:hover {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.mhs-nav-item.active {
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.mhs-sidebar-footer {
+  margin-top: auto;
+  padding: 20px;
+  border-top: 1px solid #e5eaf2;
+}
+
+.mhs-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.mhs-user strong,
+.mhs-user small {
+  display: block;
+}
+
+.mhs-user strong {
+  font-size: 13px;
+}
+
+.mhs-user small {
+  color: #64748b;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.mhs-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.mhs-logout {
+  width: 100%;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  cursor: pointer;
+  color: #dc2626;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.mhs-logout:hover {
+  background: #fef2f2;
+}
+
+.mhs-main {
+  flex: 1;
+  min-width: 0;
+
+  /* supaya footer selalu menempel di bagian bawah halaman */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.mhs-header {
+  height: 76px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5eaf2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+}
+
+.mhs-header-left,
+.mhs-header-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.mhs-header-left small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.mhs-header-left h3 {
+  margin: 4px 0 0;
+  font-size: 19px;
+}
+
+.mhs-menu-toggle,
+.mhs-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #334155;
+}
+
+.mhs-menu-toggle {
+  display: none;
+}
+
+.mhs-close {
+  display: none;
+  margin-left: auto;
+}
+
+.mhs-content {
+  flex: 1;
+  width: 100%;
+  padding: 30px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.mhs-overlay {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .mhs-sidebar {
+    position: fixed;
+    left: -280px;
+    transition: left 0.25s ease;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.06);
+  }
+
+  .mhs-sidebar.open {
+    left: 0;
+  }
+
+  .mhs-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 90;
+  }
+
+  .mhs-close,
+  .mhs-menu-toggle {
+    display: block;
+  }
+
+  .mhs-header {
+    padding: 0 18px;
+  }
+
+  .mhs-content {
+    padding: 18px;
+  }
+}
+/* ===== SIDEBAR MAHASISWA - NAVY BLUE ===== */
+
+.mhs-sidebar {
+  background: #102b5c;
+  color: #ffffff;
+  border-right: 1px solid #1d427d;
+}
+
+.mhs-brand {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.mhs-brand h2 {
+  color: #ffffff;
+}
+
+.mhs-brand span {
+  color: #bfdbfe;
+}
+
+.mhs-brand svg {
+  color: #93c5fd;
+}
+
+.mhs-menu-label {
+  color: #93c5fd;
+}
+
+.mhs-nav-item {
+  color: #dbeafe;
+  background: transparent;
+}
+
+.mhs-nav-item svg {
+  color: inherit;
+}
+
+.mhs-nav-item:hover {
+  background: #1e407a;
+  color: #ffffff;
+}
+
+.mhs-nav-item.active {
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.mhs-nav-item.active svg {
+  color: #ffffff;
+}
+
+.mhs-sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.mhs-sidebar-footer .mhs-user strong {
+  color: #ffffff;
+}
+
+.mhs-sidebar-footer .mhs-user small {
+  color: #bfdbfe;
+}
+
+.mhs-sidebar-footer .mhs-avatar {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.mhs-logout {
+  color: #fecaca;
+}
+
+.mhs-logout:hover {
+  background: #1e407a;
+  color: #ffffff;
+}
+
+.mhs-close {
+  color: #ffffff;
+}

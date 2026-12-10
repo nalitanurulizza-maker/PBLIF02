@@ -1,0 +1,354 @@
+
+.konfirmasi-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: 35px;
+  color: #102b5c;
+}
+
+.konfirmasi-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.konfirmasi-heading h1 {
+  font-size: 25px;
+  margin: 0 0 7px;
+}
+
+.konfirmasi-heading p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.konfirmasi-heading-icon {
+  padding: 14px;
+  border-radius: 12px;
+  background: #e8f1ff;
+  color: #2563eb;
+}
+
+.konfirmasi-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+}
+
+.konfirmasi-info svg {
+  flex-shrink: 0;
+}
+
+.konfirmasi-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.konfirmasi-summary-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.konfirmasi-summary-card span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.konfirmasi-summary-card strong {
+  font-size: 26px;
+  color: #102b5c;
+}
+
+.konfirmasi-summary-icon {
+  display: flex;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.konfirmasi-summary-icon.blue {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.konfirmasi-summary-icon.orange {
+  color: #d97706;
+  background: #fffbeb;
+}
+
+.konfirmasi-summary-icon.green {
+  color: #16a34a;
+  background: #f0fdf4;
+}
+
+.konfirmasi-card {
+  padding: 24px;
+  margin-bottom: 18px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+}
+
+.konfirmasi-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  margin: 0 0 22px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.konfirmasi-card h2 svg {
+  color: #2563eb;
+}
+
+.konfirmasi-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.konfirmasi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.konfirmasi-selected {
+  padding: 19px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.konfirmasi-selected > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  color: #1d4ed8;
+}
+
+.konfirmasi-selected p {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 10px 0;
+  margin: 0;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.konfirmasi-selected p span {
+  color: #64748b;
+}
+
+.konfirmasi-selected p strong {
+  text-align: right;
+}
+
+.konfirmasi-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 17px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.konfirmasi-note {
+  background: #f8fafc;
+  border-left: 3px solid #2563eb;
+  padding: 14px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.konfirmasi-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px;
+  border: 2px dashed #bfdbfe;
+  border-radius: 12px;
+  background: #f8fbff;
+  color: #2563eb;
+  text-align: center;
+  cursor: pointer;
+}
+
+.konfirmasi-upload span {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.konfirmasi-upload input {
+  margin-top: 8px;
+  max-width: 100%;
+}
+
+.konfirmasi-success,
+.konfirmasi-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.konfirmasi-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.konfirmasi-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.konfirmasi-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.konfirmasi-actions button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 20px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.konfirmasi-reset {
+  background: #fff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.konfirmasi-submit {
+  background: #2563eb;
+  color: #fff;
+  border: 1px solid #2563eb;
+}
+
+.konfirmasi-submit:hover {
+  background: #1d4ed8;
+}
+
+.konfirmasi-empty {
+  text-align: center;
+  padding: 30px 15px;
+}
+
+.konfirmasi-empty svg {
+  color: #2563eb;
+}
+
+.konfirmasi-empty h3 {
+  font-size: 16px;
+}
+
+.konfirmasi-empty p,
+.konfirmasi-history-empty {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.konfirmasi-table-scroll {
+  overflow-x: auto;
+}
+
+.konfirmasi-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.konfirmasi-table th {
+  background: #f8fafc;
+  padding: 14px;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.konfirmasi-table td {
+  padding: 15px 14px;
+  border-top: 1px solid #edf2f7;
+  color: #475569;
+}
+
+.konfirmasi-id {
+  color: #1d4ed8 !important;
+  font-weight: 700;
+}
+
+.konfirmasi-badge {
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .konfirmasi-summary,
+  .konfirmasi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .konfirmasi-card {
+    padding: 17px;
+  }
+
+  .konfirmasi-actions {
+    flex-direction: column;
+  }
+
+  .konfirmasi-actions button {
+    justify-content: center;
+  }
+
+  .konfirmasi-selected p {
+    flex-direction: column;
+    gap: 5px;
+  }
+}

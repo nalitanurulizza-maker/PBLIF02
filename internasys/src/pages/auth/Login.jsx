@@ -1,8 +1,8 @@
 import { useState } from "react";
 import "../../styles/Auth.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  Mail,
+  IdCard,
   LockKeyhole,
   Eye,
   EyeOff,
@@ -14,13 +14,15 @@ import {
 } from "lucide-react";
 
 function Login() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
-    email: "",
+    identitas: "",
     password: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({
@@ -29,18 +31,60 @@ function Login() {
     });
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    if (!form.email || !form.password) {
-      setError("Email dan password wajib diisi.");
+    if (!form.identitas.trim() || !form.password) {
+      setError("NIM/NIP dan password wajib diisi.");
       return;
     }
 
+    setLoading(true);
     setError("");
-    alert(
-      "Tampilan login berhasil divalidasi. Autentikasi backend belum terhubung."
-    );
+
+    try {
+      const response = await fetch("http://localhost:3001/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identitas: form.identitas.trim(),
+          password: form.password,
+        }),
+      });
+      const json = await response.json();
+
+      if (!response.ok) {
+        setError(json.message || "Login gagal.");
+        return;
+      }
+
+      const user = json.data;
+
+      localStorage.setItem(
+        "internasys_session",
+        JSON.stringify({
+          token: json.token,
+          id: user.id,
+          identitas: user.identitas,
+          nama: user.nama,
+          role: user.role,
+          programStudi: user.programStudi,
+          kelas: user.kelas,
+        })
+      );
+
+      if (user.role === "koordinator") {
+        navigate("/koordinator/dashboard", { replace: true });
+      } else if (user.role === "mahasiswa") {
+        navigate("/mahasiswa/dashboard", { replace: true });
+      } else {
+        setError("Peran akun tidak dikenali.");
+      }
+    } catch {
+      setError("Tidak dapat terhubung ke server. Pastikan backend sudah berjalan.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -155,8 +199,8 @@ function Login() {
             <h2>Masuk ke Akun</h2>
 
             <p>
-              Silakan masuk menggunakan akun
-              InternaSys Anda untuk melanjutkan.
+              Mahasiswa masuk menggunakan NIM dan password,
+              Koordinator Magang menggunakan NIP dan password.
             </p>
           </div>
 
@@ -169,21 +213,21 @@ function Login() {
           <form onSubmit={handleLogin}>
 
             <div className="form-group">
-              <label htmlFor="login-email">
-                Alamat Email
+              <label htmlFor="login-identitas">
+                NIM / NIP
               </label>
 
               <div className="input-wrapper">
-                <Mail size={19} />
+                <IdCard size={19} />
 
                 <input
-                  id="login-email"
-                  type="email"
-                  name="email"
-                  placeholder="Masukkan alamat email"
-                  value={form.email}
+                  id="login-identitas"
+                  type="text"
+                  name="identitas"
+                  placeholder="Masukkan NIM atau NIP"
+                  value={form.identitas}
                   onChange={handleChange}
-                  autoComplete="email"
+                  autoComplete="username"
                   required
                 />
               </div>
@@ -238,23 +282,13 @@ function Login() {
             <button
               type="submit"
               className="auth-button"
+              disabled={loading}
             >
-              Masuk
+              {loading ? "Memproses..." : "Masuk"}
               <ArrowRight size={19} />
             </button>
 
           </form>
-
-          <div className="auth-divider">
-            <span>Belum memiliki akun?</span>
-          </div>
-
-          <Link
-            to="/register"
-            className="auth-secondary-button"
-          >
-            Daftar Akun Baru
-          </Link>
 
           <div className="auth-bottom">
             <ShieldCheck size={16} />

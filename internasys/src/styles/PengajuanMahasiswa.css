@@ -1,0 +1,224 @@
+
+.pengajuan-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: 36px;
+  color: #16315d;
+}
+
+.pengajuan-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.pengajuan-heading h1 {
+  font-size: 25px;
+  margin: 0 0 7px;
+  color: #102b5c;
+}
+
+.pengajuan-heading p {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.pengajuan-heading-icon {
+  background: #e8f1ff;
+  color: #2563eb;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.pengajuan-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  border-radius: 10px;
+  padding: 14px 17px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.pengajuan-info svg {
+  flex-shrink: 0;
+}
+
+.pengajuan-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  padding: 25px;
+  margin-bottom: 18px;
+}
+
+.pengajuan-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #102b5c;
+  font-size: 17px;
+  margin: 0 0 24px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pengajuan-card h2 svg {
+  color: #2563eb;
+}
+
+.pengajuan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.pengajuan-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+  color: #334155;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.pengajuan-field input,
+.pengajuan-field select {
+  font-family: inherit;
+}
+
+.pengajuan-jalur {
+  display: flex;
+  gap: 14px;
+  margin: 5px 0 20px;
+}
+
+.pengajuan-jalur-option {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #dbe3f0;
+  padding: 17px;
+  border-radius: 10px;
+  cursor: pointer;
+  background: #ffffff;
+}
+
+.pengajuan-jalur-option.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.pengajuan-jalur-option input {
+  accent-color: #2563eb;
+}
+
+.pengajuan-period-info {
+  background: #f8fafc;
+  border-left: 3px solid #2563eb;
+  padding: 13px 15px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+
+.pengajuan-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  border: 2px dashed #bfdbfe;
+  background: #f8fbff;
+  padding: 35px 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: #2563eb;
+}
+
+.pengajuan-upload span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pengajuan-upload input {
+  margin-top: 8px;
+  max-width: 100%;
+  color: #475569;
+}
+
+.pengajuan-error {
+  padding: 13px 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.pengajuan-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.pengajuan-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 9px;
+  padding: 13px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pengajuan-reset {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+}
+
+.pengajuan-submit {
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  color: #ffffff;
+}
+
+.pengajuan-submit:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 700px) {
+  .pengajuan-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pengajuan-jalur {
+    flex-direction: column;
+  }
+
+  .pengajuan-card {
+    padding: 18px;
+  }
+
+  .pengajuan-actions {
+    flex-direction: column;
+  }
+
+  .pengajuan-actions button {
+    width: 100%;
+  }
+}

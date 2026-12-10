@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import Footer from "../components/Footer";
 import "../styles/Home.css";
 
 import {
@@ -18,12 +19,50 @@ import {
   Download,
   UploadCloud,
   ChevronRight,
+  MapPin,
+  Layers,
+  Workflow,
+  Globe,
 } from "lucide-react";
 
 function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [animReady, setAnimReady] = useState(false);
+  const pageRef = useRef(null);
 
   const closeMenu = () => setMenuOpen(false);
+
+  // Bayangan navbar saat halaman di-scroll
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Animasi muncul saat elemen masuk ke layar (scroll reveal)
+  useEffect(() => {
+    const items = pageRef.current?.querySelectorAll(".reveal");
+    if (!items || !("IntersectionObserver" in window)) return;
+
+    setAnimReady(true);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    items.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const features = [
     {
@@ -64,6 +103,24 @@ function Home() {
     },
   ];
 
+  const highlights = [
+    {
+      icon: <Globe size={22} />,
+      title: "100% Online",
+      text: "Diakses kapan saja dari perangkat apa pun",
+    },
+    {
+      icon: <Layers size={22} />,
+      title: "2 Peran Pengguna",
+      text: "Mahasiswa dan Koordinator Magang",
+    },
+    {
+      icon: <Workflow size={22} />,
+      title: "Alur Terstruktur",
+      text: "Dari pengajuan hingga konfirmasi penerimaan",
+    },
+  ];
+
   const steps = [
     {
       number: "01",
@@ -98,10 +155,24 @@ function Home() {
   ];
 
   return (
-    <div className="home-page">
+    <div
+      className={`home-page ${animReady ? "anim-ready" : ""}`}
+      ref={pageRef}
+    >
+
+      {/* RIBBON INSTITUSI */}
+      <div className="home-ribbon">
+        <span>
+          <MapPin size={13} />
+          Politeknik Negeri Batam
+        </span>
+        <span className="home-ribbon-right">
+          Sistem Informasi Magang Mahasiswa
+        </span>
+      </div>
 
       {/* NAVBAR */}
-      <header className="home-header">
+      <header className={`home-header ${scrolled ? "scrolled" : ""}`}>
         <nav className="home-navbar">
 
           <Link to="/" className="home-logo" onClick={closeMenu}>
@@ -111,7 +182,7 @@ function Home() {
 
             <div className="home-logo-text">
               <strong>InternaSys</strong>
-              <span>Internship Management System</span>
+              <span>Politeknik Negeri Batam</span>
             </div>
           </Link>
 
@@ -172,11 +243,26 @@ function Home() {
         {/* HERO SECTION */}
         <section id="beranda" className="home-hero">
 
+          {/* dekorasi garis lengkung bergaya Polibatam */}
+          <svg
+            className="home-hero-arcs"
+            viewBox="0 0 600 600"
+            aria-hidden="true"
+          >
+            <g fill="none" strokeLinecap="round">
+              <path d="M-20 420 C 120 220, 330 120, 640 170" />
+              <path d="M-20 470 C 140 280, 350 190, 640 240" />
+              <path d="M-20 520 C 160 340, 370 260, 640 310" />
+              <path d="M-20 570 C 180 400, 390 330, 640 380" />
+            </g>
+          </svg>
+
+          <div className="home-hero-inner">
           <div className="home-hero-content">
 
             <div className="home-hero-badge">
               <span className="home-badge-dot"></span>
-              SISTEM INFORMASI MAGANG MAHASISWA
+              POLITEKNIK NEGERI BATAM
             </div>
 
             <h1>
@@ -189,9 +275,9 @@ function Home() {
 
             <p>
               InternaSys membantu mahasiswa dan Koordinator Magang
-              dalam proses pendaftaran, verifikasi, dan pendataan
-              magang melalui satu platform digital yang praktis
-              dan mudah digunakan.
+              Politeknik Negeri Batam dalam proses pendaftaran,
+              verifikasi, dan pendataan magang melalui satu
+              platform digital yang praktis dan mudah digunakan.
             </p>
 
             <div className="home-hero-buttons">
@@ -321,13 +407,31 @@ function Home() {
             </div>
 
           </div>
+          </div>
 
+        </section>
+
+        {/* RIBBON KEUNGGULAN */}
+        <section className="home-highlights" aria-label="Keunggulan">
+          {highlights.map((item, index) => (
+            <div
+              className="home-highlight reveal"
+              style={{ "--i": index }}
+              key={item.title}
+            >
+              <div className="home-highlight-icon">{item.icon}</div>
+              <div>
+                <strong>{item.title}</strong>
+                <span>{item.text}</span>
+              </div>
+            </div>
+          ))}
         </section>
 
         {/* TENTANG */}
         <section id="tentang" className="home-about home-section">
 
-          <div className="home-section-heading">
+          <div className="home-section-heading reveal">
             <span className="home-section-label">
               MENGENAL INTERNASYS
             </span>
@@ -348,7 +452,7 @@ function Home() {
 
           <div className="home-about-grid">
 
-            <div className="home-about-card">
+            <div className="home-about-card reveal" style={{ "--i": 0 }}>
               <div className="home-about-icon">
                 <GraduationCap size={28} />
               </div>
@@ -362,7 +466,7 @@ function Home() {
               </p>
             </div>
 
-            <div className="home-about-card">
+            <div className="home-about-card reveal" style={{ "--i": 1 }}>
               <div className="home-about-icon">
                 <Users size={28} />
               </div>
@@ -382,7 +486,7 @@ function Home() {
         {/* FITUR */}
         <section id="fitur" className="home-features home-section">
 
-          <div className="home-section-heading">
+          <div className="home-section-heading reveal">
             <span className="home-section-label">
               FITUR INTERNASYS
             </span>
@@ -402,7 +506,11 @@ function Home() {
 
           <div className="home-features-grid">
             {features.map((feature, index) => (
-              <div className="home-feature-card" key={index}>
+              <div
+                className="home-feature-card reveal"
+                style={{ "--i": index % 3 }}
+                key={index}
+              >
 
                 <div className="home-feature-icon">
                   {feature.icon}
@@ -421,7 +529,7 @@ function Home() {
         {/* ALUR */}
         <section id="alur" className="home-process home-section">
 
-          <div className="home-section-heading">
+          <div className="home-section-heading reveal">
             <span className="home-section-label">
               CARA KERJA INTERNASYS
             </span>
@@ -439,8 +547,12 @@ function Home() {
           </div>
 
           <div className="home-steps">
-            {steps.map((step) => (
-              <div className="home-step" key={step.number}>
+            {steps.map((step, index) => (
+              <div
+                className="home-step reveal"
+                style={{ "--i": index }}
+                key={step.number}
+              >
 
                 <div className="home-step-number">
                   {step.number}
@@ -454,7 +566,7 @@ function Home() {
             ))}
           </div>
 
-          <div className="home-process-note">
+          <div className="home-process-note reveal">
             <Clock3 size={21} />
 
             <p>
@@ -469,7 +581,7 @@ function Home() {
         {/* CTA */}
         <section className="home-cta">
 
-          <div className="home-cta-content">
+          <div className="home-cta-content reveal">
             <span>SIAP MEMULAI?</span>
 
             <h2>
@@ -480,7 +592,8 @@ function Home() {
 
             <p>
               Buat akun dan gunakan layanan InternaSys
-              untuk mempermudah proses pendaftaran magang.
+              untuk mempermudah proses pendaftaran magang
+              di Politeknik Negeri Batam.
             </p>
 
             <Link to="/register" className="home-cta-button">
@@ -494,51 +607,7 @@ function Home() {
       </main>
 
       {/* FOOTER */}
-      <footer className="home-footer">
-
-        <div className="home-footer-content">
-
-          <div className="home-footer-brand">
-            <div className="home-footer-logo">
-              <GraduationCap size={24} />
-              <strong>InternaSys</strong>
-            </div>
-
-            <p>
-              Sistem Informasi Pendaftaran dan Pendataan
-              Magang Mahasiswa Berbasis Web.
-            </p>
-          </div>
-
-          <div className="home-footer-links">
-            <h4>Navigasi</h4>
-
-            <a href="#beranda">Beranda</a>
-            <a href="#tentang">Tentang</a>
-            <a href="#fitur">Fitur</a>
-            <a href="#alur">Alur Penggunaan</a>
-          </div>
-
-          <div className="home-footer-links">
-            <h4>Akun</h4>
-
-            <Link to="/login">Masuk</Link>
-            <Link to="/register">Daftar</Link>
-          </div>
-
-        </div>
-
-        <div className="home-footer-bottom">
-          <span>
-            © 2026 InternaSys. All rights reserved.
-          </span>
-
-          <span>
-            Sistem Informasi Magang Mahasiswa
-          </span>
-        </div>
-
-      </footer>
+      <Footer variant="full" />
 
     </div>
   );

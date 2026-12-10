@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import {
   LayoutDashboard,
@@ -30,12 +30,32 @@ function DashboardAdmin() {
   const [search, setSearch] = useState("");
 
   const menuItems = [
-    { name: "Dashboard", icon: LayoutDashboard },
-    { name: "Pengajuan Magang", icon: ClipboardList },
-    { name: "Data Mahasiswa", icon: Users },
-    { name: "Data Perusahaan", icon: Building2 },
-    { name: "Rekap Magang", icon: FileBarChart },
-  ];
+  {
+    name: "Dashboard",
+    icon: LayoutDashboard,
+    path: "/koordinator/dashboard",
+  },
+  {
+    name: "Pengajuan Magang",
+    icon: ClipboardList,
+    path: "/koordinator/pengajuan",
+  },
+  {
+    name: "Data Mahasiswa",
+    icon: Users,
+    path: "/koordinator/mahasiswa",
+  },
+  {
+    name: "Data Perusahaan",
+    icon: Building2,
+    path: "/koordinator/perusahaan",
+  },
+  {
+    name: "Rekap Magang",
+    icon: FileBarChart,
+    path: "/koordinator/rekap",
+  },
+];
 
   const statistics = [
     {
@@ -110,143 +130,11 @@ function DashboardAdmin() {
   );
 
   return (
-    <div className="admin-dashboard">
+  <main className="admin-content">
 
-      {/* SIDEBAR */}
-      <aside className={`admin-sidebar ${sidebarOpen ? "show" : ""}`}>
+    {/* DASHBOARD CONTENT */}
 
-        <div className="admin-sidebar-brand">
-          <div className="admin-brand-icon">
-            <GraduationCap size={25} />
-          </div>
-
-          <div>
-            <h2>InternaSys</h2>
-            <span>Internship Management</span>
-          </div>
-
-          <button
-            className="admin-sidebar-close"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Tutup menu"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="admin-sidebar-label">
-          MENU UTAMA
-        </div>
-
-        <nav className="admin-sidebar-menu">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <button
-                key={item.name}
-                className={`admin-menu-item ${
-                  activeMenu === item.name ? "active" : ""
-                }`}
-                onClick={() => {
-                  setActiveMenu(item.name);
-                  setSidebarOpen(false);
-                }}
-              >
-                <Icon size={19} />
-                <span>{item.name}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="admin-sidebar-bottom">
-          <div className="admin-sidebar-profile">
-            <div className="admin-profile-avatar">
-              KM
-            </div>
-
-            <div>
-              <strong>Koordinator Magang</strong>
-              <span>Koordinator</span>
-            </div>
-          </div>
-
-          <Link to="/login" className="admin-logout">
-            <LogOut size={18} />
-            <span>Keluar</span>
-          </Link>
-        </div>
-      </aside>
-
-      {sidebarOpen && (
-        <div
-          className="admin-sidebar-overlay"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* MAIN CONTENT */}
-      <div className="admin-main">
-
-        {/* TOPBAR */}
-        <header className="admin-topbar">
-
-          <div className="admin-topbar-left">
-            <button
-              className="admin-menu-toggle"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Buka menu"
-            >
-              <Menu size={23} />
-            </button>
-
-            <div>
-              <span className="admin-breadcrumb">
-                InternaSys / Koordinator
-              </span>
-
-              <h2>{activeMenu}</h2>
-            </div>
-          </div>
-
-          <div className="admin-topbar-right">
-
-            <div className="admin-date">
-              <CalendarDays size={17} />
-              <span>10 Oktober 2026</span>
-            </div>
-
-            <button
-              className="admin-notification"
-              aria-label="Notifikasi"
-              onClick={() =>
-                alert("Halaman notifikasi belum diimplementasikan.")
-              }
-            >
-              <Bell size={20} />
-              <span className="notification-dot"></span>
-            </button>
-
-            <div className="admin-topbar-profile">
-              <div className="admin-profile-avatar">
-                KM
-              </div>
-
-              <div>
-                <strong>Koordinator Magang</strong>
-                <span>Administrator</span>
-              </div>
-
-              <ChevronDown size={16} />
-            </div>
-
-          </div>
-        </header>
-
-        {/* DASHBOARD CONTENT */}
-        <main className="admin-content">
-
+    {/* WELCOME */}
           {/* WELCOME */}
           <section className="admin-welcome">
 
@@ -536,9 +424,7 @@ function DashboardAdmin() {
 
           </section>
 
-        </main>
-      </div>
-    </div>
+               </main>
   );
 }
 
