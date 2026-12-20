@@ -13,9 +13,10 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+import { panggilApi } from "../../services/api";
 import "../../styles/DataPerusahaan.css";
 
-const API_URL = "http://localhost:3001/api/perusahaan";
+const API_PATH = "/perusahaan";
 
 const formKosong = {
   nama: "",
@@ -43,14 +44,10 @@ export default function DataPerusahaan() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(API_URL);
-      if (!response.ok) {
-        throw new Error(`Permintaan gagal (HTTP ${response.status})`);
-      }
-      const json = await response.json();
+      const json = await panggilApi(API_PATH);
       setPerusahaan(json.data);
-    } catch {
-      setError("Tidak dapat terhubung ke server. Pastikan backend sudah berjalan.");
+    } catch (err) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -103,25 +100,15 @@ export default function DataPerusahaan() {
     const { nama, bidang, alamat, telepon, email, status } = form;
 
     try {
-      const response = await fetch(
-        selected ? `${API_URL}/${selected.id}` : API_URL,
-        {
-          method: selected ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nama, bidang, alamat, telepon, email, status }),
-        }
-      );
-      const json = await response.json();
-
-      if (!response.ok) {
-        setPesanForm(json.message || "Gagal menyimpan data.");
-        return;
-      }
+      await panggilApi(selected ? `${API_PATH}/${selected.id}` : API_PATH, {
+        method: selected ? "PUT" : "POST",
+        json: { nama, bidang, alamat, telepon, email, status },
+      });
 
       setModal(null);
       await muatData();
-    } catch {
-      setPesanForm("Tidak dapat terhubung ke server.");
+    } catch (err) {
+      setPesanForm(err.message || "Gagal menyimpan data.");
     } finally {
       setMenyimpan(false);
     }
@@ -132,19 +119,10 @@ export default function DataPerusahaan() {
     if (!window.confirm(`Yakin ingin menghapus ${item.nama}?`)) return;
 
     try {
-      const response = await fetch(`${API_URL}/${item.id}`, {
-        method: "DELETE",
-      });
-      const json = await response.json();
-
-      if (!response.ok) {
-        alert(json.message || "Gagal menghapus data.");
-        return;
-      }
-
+      await panggilApi(`${API_PATH}/${item.id}`, { method: "DELETE" });
       await muatData();
-    } catch {
-      alert("Tidak dapat terhubung ke server.");
+    } catch (err) {
+      alert(err.message || "Gagal menghapus data.");
     }
   };
 

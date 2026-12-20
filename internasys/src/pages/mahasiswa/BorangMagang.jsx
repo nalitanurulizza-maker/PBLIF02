@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   FileCheck2,
@@ -14,20 +13,10 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { usePengajuanSaya } from "../../services/usePengajuanSaya";
+import { ambilQrTteBorang } from "../../services/api";
+import logoPolibatam from "../../assets/poltek.png";
 import "../../styles/BorangMagang.css";
-
-const STORAGE_KEY = "internasys_pengajuan";
-
-function bacaPengajuan() {
-  try {
-    const data = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
 
 function formatTanggal(value) {
   if (!value) return "-";
@@ -43,12 +32,27 @@ function formatTanggal(value) {
   });
 }
 
+// Ubah gambar menjadi data URL supaya tetap tampil di jendela cetak
+async function urlKeDataUrl(url) {
+  try {
+    const blob = await (await fetch(url)).blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return "";
+  }
+}
+
 function sudahDisahkan(status) {
   return status === "Terverifikasi" || status === "Disetujui";
 }
 
 export default function BorangMagang() {
-  const [pengajuan] = useState(bacaPengajuan);
+  const { data: pengajuan, loading, error } = usePengajuanSaya();
   const [selected, setSelected] = useState(null);
 
   const borangTersedia = pengajuan.filter((item) =>
@@ -66,146 +70,183 @@ export default function BorangMagang() {
     </div>
   );
 
-  const downloadBorang = (item) => {
+  const downloadBorang = async (item) => {
     if (!sudahDisahkan(item.status)) return;
 
-    // Membuat dokumen cetak simulasi.
-    // Browser dapat menyimpannya sebagai PDF.
+    // QR TTE milik koordinator (dibuat di tte.polibatam.ac.id)
+    let qrTte = "";
+    try {
+      qrTte = await ambilQrTteBorang(item.id);
+    } catch {
+      qrTte = "";
+    }
+
+    if (
+      !qrTte &&
+      !window.confirm(
+        "Koordinator Magang belum mengunggah QR TTE, jadi borang akan tercetak tanpa QR. Tetap lanjutkan?"
+      )
+    ) {
+      return;
+    }
+
     const escapeHtml = (value) =>
-      String(value ?? "-")
+      String(value ?? "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
+        .replaceAll('"', "&quot;");
 
-    const baris = (label, value) => `
+    const titik = (panjang) => ".".repeat(panjang);
+    const isi = (nilai, panjang = 40) =>
+      nilai ? escapeHtml(nilai) : titik(panjang);
+
+    // Lama magang dalam bulan (dibulatkan)
+    const mulai = new Date(item.tanggalMulai);
+    const selesai = new Date(item.tanggalSelesai);
+    const lamaBulan = Math.max(
+      1,
+      Math.round((selesai - mulai) / (1000 * 60 * 60 * 24 * 30.4375))
+    );
+
+    // "kerja sama/jalur mandiri*)" : yang tidak dipilih dicoret
+    const mandiri = String(item.jalur || "").toLowerCase().includes("mandiri");
+    const jalurHtml = mandiri
+      ? '<span class="coret">kerja sama</span>/jalur mandiri'
+      : 'kerja sama/<span class="coret">jalur mandiri</span>';
+
+    const logoUrl = await urlKeDataUrl(logoPolibatam);
+
+    const baris = (label, nilai) => `
       <tr>
-        <td class="label">${escapeHtml(label)}</td>
-        <td>:</td>
-        <td>${escapeHtml(value)}</td>
-      </tr>
-    `;
+        <td class="label">${label}</td>
+        <td class="titik">:</td>
+        <td>${nilai}</td>
+      </tr>`;
 
     const html = `
       <!DOCTYPE html>
       <html lang="id">
       <head>
         <meta charset="UTF-8" />
-        <title>Borang Magang - ${escapeHtml(item.id)}</title>
+        <title>Borang Pendaftaran Magang - ${escapeHtml(item.kode)}</title>
         <style>
+          @page { size: A4; margin: 18mm 22mm; }
+          * { box-sizing: border-box; }
           body {
-            font-family: Arial, sans-serif;
-            color: #111827;
-            margin: 40px;
-            font-size: 13px;
+            margin: 0;
+            font-family: Cambria, "Times New Roman", serif;
+            font-size: 12pt;
+            color: #000;
+            line-height: 1.5;
           }
-          .header {
-            text-align: center;
-            border-bottom: 2px solid #111827;
-            padding-bottom: 15px;
-            margin-bottom: 25px;
+          .kop {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #555;
           }
-          h1 {
-            font-size: 19px;
-            margin: 8px 0;
+          .kop img { height: 62px; }
+          .kop .nomor {
+            font-family: Arial, Helvetica, sans-serif;
+            font-weight: bold;
+            font-size: 13pt;
+          }
+          .kop .tanggal {
+            font-family: Arial, Helvetica, sans-serif;
+            font-weight: bold;
+            font-size: 13pt;
           }
           h2 {
-            font-size: 14px;
-            margin-top: 25px;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 8px;
-          }
-          table {
-            width: 100%;
-            border-collapse: collapse;
-          }
-          td {
-            padding: 8px 4px;
-            vertical-align: top;
-          }
-          td.label {
-            width: 185px;
-          }
-          .signature {
-            margin-top: 45px;
-            text-align: right;
-          }
-          .signature-box {
-            display: inline-block;
-            width: 240px;
             text-align: center;
+            font-size: 12pt;
+            text-decoration: underline;
+            margin: 26px 0 22px;
           }
-          .placeholder {
-            border: 1px dashed #64748b;
-            padding: 20px 10px;
-            margin: 20px 0;
-            color: #64748b;
-            font-size: 11px;
+          p { margin: 0 0 10px; }
+          table.data { border-collapse: collapse; margin: 0 0 16px 36px; }
+          table.data td { vertical-align: top; padding: 1px 0; }
+          td.label { width: 150px; }
+          td.titik { width: 22px; }
+          .coret { text-decoration: line-through; }
+          .ttd {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            page-break-inside: avoid;
           }
-          .watermark {
-            color: #b91c1c;
-            font-weight: bold;
-            text-align: center;
-            padding: 12px;
-            border: 1px solid #fecaca;
-            background: #fef2f2;
+          .ttd > div { width: 46%; }
+          .ttd .kanan { text-align: left; }
+          .qr {
+            width: 110px;
+            height: 110px;
+            display: block;
+            margin: 8px 0 6px;
           }
-          @media print {
-            @page {
-              size: A4;
-              margin: 18mm;
-            }
-            body {
-              margin: 0;
-            }
-          }
+          .ruang-qr { height: 124px; }
+          .ruang-ttd { height: 124px; }
+          .nama { font-weight: bold; }
+          .catatan { margin-top: 18px; font-size: 11pt; }
         </style>
       </head>
       <body>
-        <div class="watermark">
-          SIMULASI FRONTEND — BUKAN BORANG RESMI
-        </div>
-
-        <div class="header">
-          <strong>POLITEKNIK NEGERI BATAM</strong>
-          <h1>BORANG PENDAFTARAN MAGANG</h1>
-          <div>InternaSys — Sistem Pendaftaran dan Pendataan Magang</div>
-        </div>
-
-        <h2>Informasi Mahasiswa</h2>
-        <table>
-          ${baris("Nama Mahasiswa", item.nama)}
-          ${baris("NIM", item.nim)}
-          ${baris("Program Studi", item.programStudi)}
-          ${baris("Kelas", item.kelas)}
-        </table>
-
-        <h2>Informasi Pendaftaran Magang</h2>
-        <table>
-          ${baris("ID Pengajuan", item.id)}
-          ${baris("Jalur Pendaftaran", item.jalur)}
-          ${baris("Perusahaan Tujuan", item.perusahaan)}
-          ${baris("Alamat Perusahaan", item.alamatPerusahaan)}
-          ${baris("Tanggal Mulai", formatTanggal(item.tanggalMulai))}
-          ${baris("Tanggal Selesai", formatTanggal(item.tanggalSelesai))}
-          ${baris("Status Pengajuan", item.status)}
-        </table>
-
-        <div class="signature">
-          <div class="signature-box">
-            <p>Koordinator Magang</p>
-            <div class="placeholder">
-              Tempat TTE / QR Code resmi
-              <br />
-              Belum terintegrasi
-            </div>
-            <strong>${escapeHtml(item.koordinator)}</strong>
+        <div class="kop">
+          ${logoUrl ? `<img src="${logoUrl}" alt="Politeknik Negeri Batam" />` : ""}
+          <div>
+            <div class="nomor">No.BO.8.4.1.1-V0 &nbsp;Borang Pendaftaran Magang</div>
+            <div class="tanggal">21 Juli 2020</div>
           </div>
         </div>
 
+        <h2>PENDAFTARAN MAGANG</h2>
+
+        <p>Saya yang bertandatangan di bawah ini :</p>
+        <table class="data">
+          ${baris("NIM", escapeHtml(item.nim))}
+          ${baris("Nama", escapeHtml(item.nama))}
+          ${baris("Program Studi", escapeHtml(item.programStudi))}
+        </table>
+
+        <p>akan mengajukan permohonan magang pada perusahaan :</p>
+        <table class="data">
+          ${baris("Nama Perusahaan", escapeHtml(item.perusahaan))}
+          ${baris("Alamat", escapeHtml(item.alamatPerusahaan))}
+          ${baris("Telepon", isi(item.teleponPerusahaan, 30))}
+        </table>
+
+        <p>
+          Terhitung mulai tanggal <strong>${escapeHtml(formatTanggal(item.tanggalMulai))}</strong>
+          sampai dengan tanggal <strong>${escapeHtml(formatTanggal(item.tanggalSelesai))}</strong>
+          selama <strong>${lamaBulan}</strong> bulan.
+        </p>
+
+        <p>
+          Kesempatan magang ini diperoleh melalui ${jalurHtml}<sup>*)</sup>
+        </p>
+
+        <div class="ttd">
+          <div>
+            <p>Mengetahui,<br />Koordinator Magang,</p>
+            ${
+              qrTte
+                ? `<img class="qr" src="${qrTte}" alt="QR TTE Koordinator Magang" />`
+                : '<div class="ruang-qr"></div>'
+            }
+            <div class="nama">${escapeHtml(item.koordinator)}</div>
+          </div>
+
+          <div class="kanan">
+            <p>Batam, ${escapeHtml(formatTanggal(item.tanggalVerifikasi))}<br />Pemohon Magang,</p>
+            <div class="ruang-ttd"></div>
+            <div class="nama">${escapeHtml(item.nama)}</div>
+          </div>
+        </div>
+
+        <p class="catatan"><sup>*)</sup>coret yang tidak perlu</p>
+
         <script>
-          window.onload = function() {
+          window.onload = function () {
             window.print();
           };
         </script>
@@ -231,6 +272,8 @@ export default function BorangMagang() {
 
   return (
     <div className="borang-page">
+      {loading && <p>Memuat data dari server...</p>}
+      {error && <p style={{ color: "#dc2626" }}>{error}</p>}
       <div className="borang-heading">
         <div>
           <h1>Borang Pendaftaran Magang</h1>
@@ -249,8 +292,8 @@ export default function BorangMagang() {
         <Info size={19} />
         <span>
           Borang tersedia setelah pengajuan disetujui
-          Koordinator Magang. Versi saat ini masih
-          simulasi dan belum menggunakan TTE/QR resmi.
+          Koordinator Magang. Borang dapat dicetak atau
+          disimpan sebagai PDF.
         </span>
       </div>
 
@@ -314,7 +357,7 @@ export default function BorangMagang() {
                   return (
                     <tr key={item.id}>
                       <td className="borang-id">
-                        {item.id}
+                        {item.kode}
                       </td>
 
                       <td>
@@ -335,7 +378,7 @@ export default function BorangMagang() {
                           }`}
                         >
                           {tersedia
-                            ? "Tersedia (Simulasi)"
+                            ? "Tersedia"
                             : "Belum Tersedia"}
                         </span>
                       </td>
@@ -357,7 +400,7 @@ export default function BorangMagang() {
                             onClick={() => downloadBorang(item)}
                             title={
                               tersedia
-                                ? "Cetak atau simpan sebagai PDF simulasi"
+                                ? "Cetak atau simpan sebagai PDF"
                                 : "Menunggu verifikasi Koordinator"
                             }
                           >
@@ -390,7 +433,7 @@ export default function BorangMagang() {
             <div className="borang-modal-heading">
               <div>
                 <h2>Detail Borang Magang</h2>
-                <p>{selected.id}</p>
+                <p>{selected.kode}</p>
               </div>
 
               <button
@@ -450,13 +493,13 @@ export default function BorangMagang() {
                 <div>
                   <strong>
                     {sudahDisahkan(selected.status)
-                      ? "Pengajuan Terverifikasi (Simulasi)"
+                      ? "Pengajuan Terverifikasi"
                       : "Menunggu Pengesahan"}
                   </strong>
 
                   <p>
                     {sudahDisahkan(selected.status)
-                      ? "Borang simulasi dapat dicetak atau disimpan sebagai PDF. TTE/QR resmi belum tersedia."
+                      ? "Borang sudah disahkan Koordinator Magang dan dapat dicetak atau disimpan sebagai PDF."
                       : "Borang belum dapat diunduh sampai pengajuan diverifikasi Koordinator Magang."}
                   </p>
                 </div>
@@ -477,7 +520,7 @@ export default function BorangMagang() {
                   onClick={() => downloadBorang(selected)}
                 >
                   <Download size={17} />
-                  Simpan PDF Simulasi
+                  Simpan PDF
                 </button>
               )}
             </div>

@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import {
   Users,
@@ -12,77 +11,9 @@ import {
   X,
 } from "lucide-react";
 
+import { usePengajuanKoordinator } from "../../services/useKoordinator";
+import { bukaBukti } from "../../services/api";
 import "../../styles/RekapMagang.css";
-
-// Data dummy untuk pengembangan frontend
-const dataAwal = [
-  {
-    id: "PGJ-001",
-    nim: "3312511001",
-    nama: "Andi Pratama",
-    kelas: "IF-3A",
-    jenisKelas: "Pagi",
-    jalur: "Mandiri",
-    perusahaan: "PT Teknologi Batam",
-    status: "Menunggu Verifikasi",
-    penerimaan: "Belum Dikonfirmasi",
-  },
-  {
-    id: "PGJ-002",
-    nim: "3312511002",
-    nama: "Siti Nurhaliza",
-    kelas: "IF-3B",
-    jenisKelas: "Pagi",
-    jalur: "Kerja Sama",
-    perusahaan: "PT Digital Indonesia",
-    status: "Terverifikasi",
-    penerimaan: "Belum Dikonfirmasi",
-  },
-  {
-    id: "PGJ-003",
-    nim: "3312511003",
-    nama: "Rizky Ramadhan",
-    kelas: "IF-3M",
-    jenisKelas: "Malam",
-    jalur: "Mandiri",
-    perusahaan: "PT Solusi Informatika",
-    status: "Perlu Revisi",
-    penerimaan: "Belum Dikonfirmasi",
-  },
-  {
-    id: "PGJ-004",
-    nim: "3312511004",
-    nama: "Putri Amelia",
-    kelas: "IF-3A",
-    jenisKelas: "Pagi",
-    jalur: "Kerja Sama",
-    perusahaan: "PT Teknologi Batam",
-    status: "Terverifikasi",
-    penerimaan: "Diterima Magang",
-  },
-  {
-    id: "PGJ-005",
-    nim: "3312511005",
-    nama: "Budi Santoso",
-    kelas: "IF-3M",
-    jenisKelas: "Malam",
-    jalur: "Mandiri",
-    perusahaan: "PT Cipta Digital",
-    status: "Menunggu Verifikasi",
-    penerimaan: "Belum Dikonfirmasi",
-  },
-  {
-    id: "PGJ-006",
-    nim: "3312511006",
-    nama: "Nadia Safitri",
-    kelas: "IF-3B",
-    jenisKelas: "Pagi",
-    jalur: "Mandiri",
-    perusahaan: "PT Inovasi Nusantara",
-    status: "Terverifikasi",
-    penerimaan: "Diterima Magang",
-  },
-];
 
 const statusClass = {
   "Menunggu Verifikasi": "waiting",
@@ -91,6 +22,7 @@ const statusClass = {
 };
 
 export default function RekapMagang() {
+  const { data: dataAwal, loading, error } = usePengajuanKoordinator();
   const [search, setSearch] = useState("");
   const [filterKelas, setFilterKelas] = useState("Semua");
   const [filterStatus, setFilterStatus] = useState("Semua");
@@ -120,7 +52,7 @@ export default function RekapMagang() {
         cocokStatus
       );
     });
-  }, [search, filterKelas, filterStatus]);
+  }, [dataAwal, search, filterKelas, filterStatus]);
 
   const totalMahasiswa = dataAwal.length;
 
@@ -197,6 +129,8 @@ export default function RekapMagang() {
 
   return (
     <main className="admin-content rekap-page">
+      {loading && <p style={{ padding: "0 4px" }}>Memuat data dari server...</p>}
+      {error && <p style={{ padding: "0 4px", color: "#dc2626" }}>{error}</p>}
       {/* JUDUL HALAMAN */}
       <div className="rekap-heading">
         <div>
@@ -471,6 +405,28 @@ export default function RekapMagang() {
                 </div>
               ))}
             </div>
+
+            {selected.namaBukti && (
+              <button
+                type="button"
+                onClick={() =>
+                  bukaBukti(selected.dbId).catch((err) => alert(err.message))
+                }
+                style={{
+                  marginTop: 18,
+                  width: "100%",
+                  padding: "11px 14px",
+                  borderRadius: 9,
+                  border: "1px solid #bfdbfe",
+                  background: "#eff6ff",
+                  color: "#1d4ed8",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Buka Bukti Penerimaan ({selected.namaBukti})
+              </button>
+            )}
 
             <button
               className="rekap-close-btn"

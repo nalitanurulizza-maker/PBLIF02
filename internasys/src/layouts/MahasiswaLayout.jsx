@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
@@ -9,13 +8,13 @@ import {
   FileCheck2,
   BriefcaseBusiness,
   Menu,
-  Bell,
   LogOut,
   GraduationCap,
   X,
 } from "lucide-react";
 
 import Footer from "../components/Footer";
+import NotifikasiBell from "../components/NotifikasiBell";
 import "../styles/MahasiswaLayout.css";
 
 const menus = [
@@ -113,7 +112,7 @@ export default function MahasiswaLayout() {
           </div>
 
           <div className="mhs-header-right">
-            <Bell size={21} />
+            <NotifikasiBell ukuran={21} />
             <div className="mhs-avatar">MH</div>
           </div>
         </header>

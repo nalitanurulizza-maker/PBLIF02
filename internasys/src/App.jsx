@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Routes,
@@ -9,6 +8,7 @@ import {
 // HALAMAN UMUM
 import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
+import VerifikasiBorang from "./pages/VerifikasiBorang";
 
 // PROTECTED ROUTE
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -23,6 +23,7 @@ import PengajuanMagang from "./pages/admin/PengajuanMagang";
 import DataMahasiswa from "./pages/admin/DataMahasiswa";
 import DataPerusahaan from "./pages/admin/DataPerusahaan";
 import RekapMagang from "./pages/admin/RekapMagang";
+import PengaturanTTE from "./pages/admin/PengaturanTTE";
 
 // HALAMAN MAHASISWA
 import DashboardMahasiswa from "./pages/mahasiswa/DashboardMahasiswa";
@@ -44,6 +45,7 @@ function App() {
         {/* HALAMAN UMUM */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/verifikasi" element={<VerifikasiBorang />} />
         
         {/* HALAMAN KOORDINATOR MAGANG */}
         <Route
@@ -62,6 +64,10 @@ function App() {
             <Route
               path="dashboard"
               element={<DashboardAdmin />}
+            />
+            <Route
+              path="tte"
+              element={<PengaturanTTE />}
             />
             <Route
               path="pengajuan"

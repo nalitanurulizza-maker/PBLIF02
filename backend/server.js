@@ -8,6 +8,9 @@ const perusahaanRoutes = require('./routes/perusahaan');
 const authRoutes = require('./routes/auth');
 const pengajuanRoutes = require('./routes/pengajuan');
 const koordinatorRoutes = require('./routes/koordinator');
+const notifikasiRoutes = require('./routes/notifikasi');
+const tteRoutes = require('./routes/tte');
+const { jalankanMigrasi } = require('./services/migrasi');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,6 +25,9 @@ app.use('/api/perusahaan', perusahaanRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/pengajuan', pengajuanRoutes);
 app.use('/api/koordinator', koordinatorRoutes);
+app.use('/api/notifikasi', notifikasiRoutes);
+app.use('/api/tte', tteRoutes);
+
 app.listen(PORT, async () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);
   try {
@@ -29,5 +35,12 @@ app.listen(PORT, async () => {
     console.log('Terhubung ke database MySQL');
   } catch (err) {
     console.error('Gagal terhubung ke database:', err.message);
+  }
+
+  // Migrasi dipisah supaya kalau gagal, pesannya jelas dan terlihat di terminal
+  try {
+    await jalankanMigrasi();
+  } catch (err) {
+    console.error('MIGRASI GAGAL, jalankan SQL manual (lihat migrasi.sql):', err.message);
   }
 });

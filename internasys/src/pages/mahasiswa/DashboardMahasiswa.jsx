@@ -18,12 +18,19 @@ export default function DashboardMahasiswa() {
 
   const session = ambilSession();
   const [daftar, setDaftar] = useState([]);
+  const [aturan, setAturan] = useState(null);
 
   // Ambil pengajuan milik mahasiswa yang login dari API
   useEffect(() => {
     panggilApi("/pengajuan/saya")
       .then((hasil) => setDaftar(hasil.data))
       .catch(() => setDaftar([]));
+  }, []);
+
+  useEffect(() => {
+    panggilApi("/pengajuan/masa-tunggu")
+      .then((hasil) => setAturan(hasil.data))
+      .catch(() => setAturan(null));
   }, []);
 
   const terbaru = daftar[0] || null;
@@ -98,6 +105,46 @@ export default function DashboardMahasiswa() {
           );
         })}
       </section>
+
+      {aturan?.kode === "masa_tunggu" && (
+        <section
+          className="dm-panel"
+          style={{ background: "#eff6ff", border: "1px solid #bfdbfe" }}
+        >
+          <div className="dm-panel-heading">
+            <div>
+              <h2>Masa Tunggu Pengajuan Baru</h2>
+              <p>
+                Borang Anda sudah terbit. Pengajuan baru dapat dibuat setelah
+                {" "}{aturan.totalHariKerja} hari kerja.
+              </p>
+            </div>
+            <strong style={{ fontSize: 28, color: "#1d4ed8" }}>
+              {aturan.sisaHariKerja} hari kerja lagi
+            </strong>
+          </div>
+          <div
+            style={{
+              height: 8,
+              borderRadius: 8,
+              background: "#dbeafe",
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                height: "100%",
+                width: `${
+                  ((aturan.totalHariKerja - aturan.sisaHariKerja + 1) /
+                    aturan.totalHariKerja) *
+                  100
+                }%`,
+                background: "#2563eb",
+              }}
+            />
+          </div>
+        </section>
+      )}
 
       <section className="dm-panel">
         <div className="dm-panel-heading">

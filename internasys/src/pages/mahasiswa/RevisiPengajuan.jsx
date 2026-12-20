@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   FilePenLine,
@@ -12,23 +11,13 @@ import {
   Info,
 } from "lucide-react";
 
+import { panggilApi } from "../../services/api";
+import { usePengajuanSaya } from "../../services/usePengajuanSaya";
 import "../../styles/RevisiPengajuan.css";
 
-const STORAGE_KEY = "internasys_pengajuan";
-
-function bacaPengajuan() {
-  try {
-    const data = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
 export default function RevisiPengajuan() {
-  const [pengajuan, setPengajuan] = useState(bacaPengajuan);
+  const { data: pengajuan, loading, error, muat } = usePengajuanSaya();
+  const [menyimpan, setMenyimpan] = useState(false);
   const [selectedId, setSelectedId] = useState("");
   const [form, setForm] = useState(null);
   const [dokumenBaru, setDokumenBaru] = useState(null);
@@ -66,7 +55,7 @@ export default function RevisiPengajuan() {
     setPesan("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!form || !selected) return;
@@ -74,6 +63,7 @@ export default function RevisiPengajuan() {
     if (
       !form.perusahaan ||
       !form.alamatPerusahaan ||
+      !form.teleponPerusahaan ||
       !form.tanggalMulai ||
       !form.tanggalSelesai
     ) {
@@ -116,27 +106,24 @@ export default function RevisiPengajuan() {
       return;
     }
 
-    const dataBaru = pengajuan.map((item) => {
-      if (item.id !== selectedId) return item;
+    const data = new FormData();
+    data.append("jalur", form.jalur);
+    data.append("perusahaan", form.perusahaan);
+    data.append("alamatPerusahaan", form.alamatPerusahaan);
+    data.append("teleponPerusahaan", form.teleponPerusahaan);
+    data.append("koordinatorId", form.koordinatorId);
+    data.append("tanggalMulai", form.tanggalMulai);
+    data.append("tanggalSelesai", form.tanggalSelesai);
+    if (dokumenBaru) data.append("dokumen", dokumenBaru);
 
-      return {
-        ...item,
-        ...form,
-        namaDokumen:
-          dokumenBaru?.name || item.namaDokumen,
-        status: "Menunggu Verifikasi",
-        tanggalRevisi: new Date().toISOString(),
-        catatanRevisi: item.catatanRevisi,
-      };
-    });
-
+    setMenyimpan(true);
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(dataBaru)
-      );
+      await panggilApi(`/pengajuan/${selected.id}/revisi`, {
+        method: "PUT",
+        form: data,
+      });
 
-      setPengajuan(dataBaru);
+      await muat();
       setSelectedId("");
       setForm(null);
       setDokumenBaru(null);
@@ -145,10 +132,10 @@ export default function RevisiPengajuan() {
       setSukses(
         "Revisi berhasil dikirim ulang. Status pengajuan kembali menjadi Menunggu Verifikasi."
       );
-    } catch {
-      setPesan(
-        "Gagal menyimpan revisi. Silakan coba kembali."
-      );
+    } catch (err) {
+      setPesan(err.message);
+    } finally {
+      setMenyimpan(false);
     }
   };
 
@@ -179,6 +166,8 @@ export default function RevisiPengajuan() {
 
   return (
     <div className="revisi-page">
+      {loading && <p>Memuat data dari server...</p>}
+      {error && <p style={{ color: "#dc2626" }}>{error}</p>}
       <div className="revisi-heading">
         <div>
           <h1>Revisi Pengajuan Magang</h1>
@@ -240,7 +229,7 @@ export default function RevisiPengajuan() {
                   <strong>
                     {item.perusahaan || "Perusahaan belum diisi"}
                   </strong>
-                  <small>{item.id}</small>
+                  <small>{item.kode}</small>
                 </div>
 
                 <span className="revisi-badge">
@@ -282,6 +271,11 @@ export default function RevisiPengajuan() {
                 "Alamat Perusahaan",
                 "alamatPerusahaan"
               )}
+
+              {field(
+                "Telepon Perusahaan",
+                "teleponPerusahaan"
+              )}
             </div>
 
             <div className="revisi-grid">
@@ -308,15 +302,22 @@ export default function RevisiPengajuan() {
                 <span>Kelas</span>
 
                 <select
-                  style={inputStyle}
+                  style={{
+                    ...inputStyle,
+                    background: "#f1f5f9",
+                    color: "#475569",
+                    cursor: "not-allowed",
+                  }}
                   name="kelas"
                   value={form.kelas || ""}
-                  onChange={updateForm}
-                  required
+                  disabled
                 >
                   <option value="Pagi">Pagi</option>
                   <option value="Malam">Malam</option>
                 </select>
+                <small style={{ color: "#64748b", fontSize: 12 }}>
+                  Kelas mengikuti data akademik dan tidak dapat diubah.
+                </small>
               </label>
             </div>
           </section>
@@ -344,8 +345,8 @@ export default function RevisiPengajuan() {
             <div className="revisi-period-info">
               Kelas Pagi: 8–12 bulan.
               Kelas Malam: 4–6 bulan.
-              Pengecualian kontrak perusahaan
-              belum tersedia pada simulasi ini.
+              Pengecualian berdasarkan kontrak perusahaan
+              diperiksa oleh Koordinator Magang.
             </div>
           </section>
 
@@ -437,6 +438,7 @@ export default function RevisiPengajuan() {
             <button
               type="submit"
               className="revisi-submit"
+              disabled={menyimpan}
             >
               <RefreshCw size={18} />
               Kirim Ulang Pengajuan

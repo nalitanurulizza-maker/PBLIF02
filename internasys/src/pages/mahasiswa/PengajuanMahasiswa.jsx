@@ -21,6 +21,7 @@ const initialForm = {
   jalur: "",
   perusahaan: "",
   alamatPerusahaan: "",
+  teleponPerusahaan: "",
   koordinator: "",
   tanggalMulai: "",
   tanggalSelesai: "",
@@ -46,6 +47,7 @@ export default function PengajuanMahasiswa() {
   const [pesan, setPesan] = useState("");
   const [daftarKoordinator, setDaftarKoordinator] = useState([]);
   const [mengirim, setMengirim] = useState(false);
+  const [aturan, setAturan] = useState(null);
 
   // Pilihan koordinator diambil dari akun koordinator di database
   useEffect(() => {
@@ -53,6 +55,15 @@ export default function PengajuanMahasiswa() {
       .then((hasil) => setDaftarKoordinator(hasil.data))
       .catch((err) => setPesan(err.message));
   }, []);
+
+  // Cek apakah boleh membuat pengajuan baru (masa tunggu 10 hari kerja, dll.)
+  useEffect(() => {
+    panggilApi("/pengajuan/masa-tunggu")
+      .then((hasil) => setAturan(hasil.data))
+      .catch(() => setAturan(null));
+  }, []);
+
+  const terkunci = aturan ? !aturan.boleh : false;
 
   const updateForm = (e) => {
     const { name, value } = e.target;
@@ -80,6 +91,11 @@ export default function PengajuanMahasiswa() {
   let rentangSelesai = null;
 
   if (form.kelas && form.tanggalMulai) {
+    if (!/^[0-9+\-\s()]{6,20}$/.test(form.teleponPerusahaan.trim())) {
+      setPesan("Nomor telepon perusahaan tidak valid. Gunakan angka saja, misalnya 0778 123456.");
+      return;
+    }
+
     const mulai = new Date(form.tanggalMulai + "T00:00:00");
 
     const paling_cepat = new Date(mulai);
@@ -123,6 +139,11 @@ export default function PengajuanMahasiswa() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (terkunci) {
+      setPesan(aturan.alasan);
+      return;
+    }
+
     if (Object.values(form).some((value) => !value) || !dokumen) {
       setPesan(
         "Lengkapi seluruh data dan unggah dokumen persyaratan."
@@ -160,6 +181,7 @@ export default function PengajuanMahasiswa() {
     data.append("jalur", form.jalur);
     data.append("perusahaan", form.perusahaan);
     data.append("alamatPerusahaan", form.alamatPerusahaan);
+    data.append("teleponPerusahaan", form.teleponPerusahaan);
     data.append("koordinatorId", form.koordinator);
     data.append("tanggalMulai", form.tanggalMulai);
     data.append("tanggalSelesai", form.tanggalSelesai);
@@ -240,6 +262,42 @@ export default function PengajuanMahasiswa() {
           yang dipilih.
         </span>
       </div>
+
+      {terkunci && (
+        <div
+          role="alert"
+          style={{
+            background: "#fffbeb",
+            border: "1px solid #fde68a",
+            color: "#92400e",
+            borderRadius: 12,
+            padding: "16px 18px",
+            marginBottom: 20,
+            fontSize: 14,
+            lineHeight: 1.6,
+          }}
+        >
+          <strong>Pengajuan baru belum dapat dibuat.</strong>
+          <br />
+          {aturan.alasan}
+          {aturan.tanggalBolehMengajukan && (
+            <>
+              <br />
+              Anda dapat mengajukan kembali mulai{" "}
+              <strong>
+                {new Date(
+                  aturan.tanggalBolehMengajukan + "T00:00:00"
+                ).toLocaleDateString("id-ID", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </strong>
+              .
+            </>
+          )}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit}>
         {/* DATA MAHASISWA */}
@@ -348,6 +406,12 @@ export default function PengajuanMahasiswa() {
               "Alamat Perusahaan",
               "alamatPerusahaan",
               "Masukkan alamat perusahaan"
+            )}
+
+            {field(
+              "Telepon Perusahaan",
+              "teleponPerusahaan",
+              "Contoh: 0778 123456"
             )}
 
             <label className="pengajuan-field">
@@ -550,7 +614,7 @@ export default function PengajuanMahasiswa() {
           <button
             type="submit"
             className="pengajuan-submit"
-            disabled={mengirim}
+            disabled={mengirim || terkunci}
           >
             <CheckCircle2 size={18} />
             {mengirim ? "Mengirim..." : "Kirim Pengajuan"}

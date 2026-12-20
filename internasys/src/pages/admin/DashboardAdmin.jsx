@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -21,10 +21,16 @@ import {
   CalendarDays,
   FileCheck2,
 } from "lucide-react";
+import { panggilApi } from "../../services/api";
+import {
+  usePengajuanKoordinator,
+  terbaruPerMahasiswa,
+} from "../../services/useKoordinator";
 
 import "../../styles/DashboardAdmin.css";
 
 function DashboardAdmin() {
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState("Dashboard");
   const [search, setSearch] = useState("");
@@ -57,71 +63,52 @@ function DashboardAdmin() {
   },
 ];
 
+  const { data: semuaPengajuan, loading, error } = usePengajuanKoordinator();
+  const [jumlahPerusahaan, setJumlahPerusahaan] = useState(0);
+
+  useEffect(() => {
+    panggilApi("/perusahaan")
+      .then((json) => setJumlahPerusahaan(json.data.length))
+      .catch(() => {});
+  }, []);
+
   const statistics = [
     {
       title: "Data Mahasiswa",
-      value: "48",
-      description: "Total mahasiswa terdaftar",
+      value: String(terbaruPerMahasiswa(semuaPengajuan).length),
+      description: "Mahasiswa yang sudah mengajukan",
       icon: Users,
       color: "blue",
     },
     {
       title: "Menunggu Verifikasi",
-      value: "12",
+      value: String(
+        semuaPengajuan.filter((i) => i.status === "Menunggu Verifikasi").length
+      ),
       description: "Pengajuan perlu diperiksa",
       icon: Clock3,
       color: "orange",
     },
     {
       title: "Pengajuan Terverifikasi",
-      value: "32",
+      value: String(
+        semuaPengajuan.filter((i) => i.status === "Terverifikasi").length
+      ),
       description: "Pengajuan telah disahkan",
       icon: CheckCircle2,
       color: "green",
     },
     {
       title: "Data Perusahaan",
-      value: "18",
+      value: String(jumlahPerusahaan),
       description: "Perusahaan terdaftar",
       icon: Building2,
       color: "purple",
     },
   ];
 
-  const pengajuan = [
-    {
-      id: "PGJ-001",
-      nama: "Andi Pratama",
-      nim: "3312511001",
-      jalur: "Mandiri",
-      tanggal: "10 Okt 2026",
-      status: "Menunggu",
-    },
-    {
-      id: "PGJ-002",
-      nama: "Siti Nurhaliza",
-      nim: "3312511002",
-      jalur: "Kerja Sama",
-      tanggal: "09 Okt 2026",
-      status: "Terverifikasi",
-    },
-    {
-      id: "PGJ-003",
-      nama: "Rizky Ramadhan",
-      nim: "3312511003",
-      jalur: "Mandiri",
-      tanggal: "09 Okt 2026",
-      status: "Perlu Revisi",
-    },
-    {
-      id: "PGJ-004",
-      nama: "Putri Amelia",
-      nim: "3312511004",
-      jalur: "Kerja Sama",
-      tanggal: "08 Okt 2026",
-      status: "Menunggu",
-    },
-  ];
+  // 5 pengajuan terbaru
+  const pengajuan = semuaPengajuan.slice(0, 5);
 
   const filteredPengajuan = pengajuan.filter((item) =>
     `${item.nama} ${item.nim} ${item.id} ${item.status}`
@@ -131,6 +118,8 @@ function DashboardAdmin() {
 
   return (
   <main className="admin-content">
+    {loading && <p>Memuat data dari server...</p>}
+    {error && <p style={{ color: "#dc2626" }}>{error}</p>}
 
     {/* DASHBOARD CONTENT */}
 
@@ -273,7 +262,7 @@ function DashboardAdmin() {
                       <td>
                         <span
                           className={`admin-status ${
-                            item.status === "Menunggu"
+                            item.status === "Menunggu Verifikasi"
                               ? "pending"
                               : item.status === "Terverifikasi"
                               ? "verified"
@@ -289,11 +278,7 @@ function DashboardAdmin() {
                           className="admin-action-button"
                           title="Lihat detail pengajuan"
                           aria-label={`Lihat pengajuan ${item.id}`}
-                          onClick={() =>
-                            alert(
-                              "Halaman detail pengajuan belum diimplementasikan."
-                            )
-                          }
+                          onClick={() => navigate("/koordinator/pengajuan")}
                         >
                           <Eye size={18} />
                         </button>

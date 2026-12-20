@@ -1,6 +1,10 @@
 const express = require('express');
 const db = require('../db');
+const { wajibLogin, wajibRole } = require('../middleware/auth');
 const router = express.Router();
+
+// Semua route perusahaan hanya untuk koordinator yang sudah login
+router.use(wajibLogin, wajibRole('koordinator'));
 
 // READ: ambil semua perusahaan
 router.get('/', async (req, res) => {

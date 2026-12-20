@@ -124,9 +124,9 @@ function Home() {
   const steps = [
     {
       number: "01",
-      title: "Buat Akun",
+      title: "Masuk ke Akun",
       description:
-        "Mahasiswa melakukan registrasi dan login ke InternaSys.",
+        "Mahasiswa melakukan login ke InternaSys.",
     },
     {
       number: "02",
@@ -207,21 +207,12 @@ function Home() {
               <Link to="/login" onClick={closeMenu}>
                 Masuk
               </Link>
-
-              <Link to="/register" onClick={closeMenu}>
-                Daftar Sekarang
-              </Link>
             </div>
           </div>
 
           <div className="home-nav-actions">
             <Link to="/login" className="home-login-link">
               Masuk
-            </Link>
-
-            <Link to="/register" className="home-register-link">
-              Daftar Sekarang
-              <ArrowUpRight size={17} />
             </Link>
           </div>
 
@@ -282,7 +273,7 @@ function Home() {
 
             <div className="home-hero-buttons">
 
-              <Link to="/register" className="home-primary-btn">
+              <Link to="/login" className="home-primary-btn">
                 Mulai Sekarang
                 <ArrowRight size={19} />
               </Link>
@@ -591,13 +582,13 @@ function Home() {
             </h2>
 
             <p>
-              Buat akun dan gunakan layanan InternaSys
+              Masuk dan gunakan layanan InternaSys
               untuk mempermudah proses pendaftaran magang
               di Politeknik Negeri Batam.
             </p>
 
-            <Link to="/register" className="home-cta-button">
-              Buat Akun Sekarang
+            <Link to="/login" className="home-cta-button">
+              Masuk Sekarang
               <ArrowRight size={19} />
             </Link>
           </div>

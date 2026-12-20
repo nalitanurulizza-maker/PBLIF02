@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import {
   Search,
@@ -11,64 +10,11 @@ import {
   ChevronRight,
   X,
 } from "lucide-react";
+import {
+  usePengajuanKoordinator,
+  terbaruPerMahasiswa,
+} from "../../services/useKoordinator";
 import "../../styles/DataMahasiswa.css";
-
-const dataMahasiswa = [
-  {
-    nim: "3312511001",
-    nama: "Andi Pratama",
-    kelas: "IF-3A",
-    jenisKelas: "Pagi",
-    jalur: "Mandiri",
-    perusahaan: "PT Teknologi Batam",
-    status: "Menunggu Verifikasi",
-  },
-  {
-    nim: "3312511002",
-    nama: "Siti Nurhaliza",
-    kelas: "IF-3B",
-    jenisKelas: "Pagi",
-    jalur: "Kerja Sama",
-    perusahaan: "PT Digital Indonesia",
-    status: "Terverifikasi",
-  },
-  {
-    nim: "3312511003",
-    nama: "Rizky Ramadhan",
-    kelas: "IF-3M",
-    jenisKelas: "Malam",
-    jalur: "Mandiri",
-    perusahaan: "PT Solusi Informatika",
-    status: "Perlu Revisi",
-  },
-  {
-    nim: "3312511004",
-    nama: "Putri Amelia",
-    kelas: "IF-3A",
-    jenisKelas: "Pagi",
-    jalur: "Kerja Sama",
-    perusahaan: "PT Teknologi Batam",
-    status: "Diterima Magang",
-  },
-  {
-    nim: "3312511005",
-    nama: "Budi Santoso",
-    kelas: "IF-3M",
-    jenisKelas: "Malam",
-    jalur: "Mandiri",
-    perusahaan: "PT Cipta Digital",
-    status: "Menunggu Verifikasi",
-  },
-  {
-    nim: "3312511006",
-    nama: "Nadia Safitri",
-    kelas: "IF-3B",
-    jenisKelas: "Pagi",
-    jalur: "Mandiri",
-    perusahaan: "PT Inovasi Nusantara",
-    status: "Diterima Magang",
-  },
-];
 
 const statusClass = {
   "Menunggu Verifikasi": "waiting",
@@ -78,6 +24,18 @@ const statusClass = {
 };
 
 export default function DataMahasiswa() {
+  const { data: semuaPengajuan, loading, error } = usePengajuanKoordinator();
+
+  // Satu baris per mahasiswa; jika sudah diterima magang, statusnya ikut berubah
+  const dataMahasiswa = useMemo(
+    () =>
+      terbaruPerMahasiswa(semuaPengajuan).map((item) => ({
+        ...item,
+        status: item.penerimaan === "Diterima Magang" ? "Diterima Magang" : item.status,
+      })),
+    [semuaPengajuan]
+  );
+
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
   const [filterKelas, setFilterKelas] = useState("Semua");
@@ -105,7 +63,7 @@ export default function DataMahasiswa() {
 
       return matchSearch && matchStatus && matchKelas;
     });
-  }, [search, filterStatus, filterKelas]);
+  }, [dataMahasiswa, search, filterStatus, filterKelas]);
 
   const totalPages = Math.max(
     1,
@@ -124,6 +82,8 @@ export default function DataMahasiswa() {
 
   return (
     <main className="admin-content mahasiswa-page">
+      {loading && <p style={{ padding: "0 4px" }}>Memuat data dari server...</p>}
+      {error && <p style={{ padding: "0 4px", color: "#dc2626" }}>{error}</p>}
       <div className="mahasiswa-page-heading">
         <div>
           <h1>Data Mahasiswa</h1>
@@ -398,4 +358,3 @@ export default function DataMahasiswa() {
     </main>
   );
 }
-

@@ -1,0 +1,117 @@
+.pengajuan-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mahasiswa-summary-icon.red {
+  background: #fff0eb;
+  color: #d56b47;
+}
+
+.pengajuan-modal {
+  max-width: 640px;
+}
+
+.pengajuan-dokumen {
+  margin-top: 22px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.pengajuan-dokumen > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #334155;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.pengajuan-dokumen button {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  background: #e8f1ff;
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pengajuan-catatan {
+  display: block;
+  margin-top: 22px;
+}
+
+.pengajuan-catatan span {
+  display: block;
+  margin-bottom: 8px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pengajuan-catatan textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dbe3f0;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+  outline-color: #356fc9;
+}
+
+.pengajuan-pesan {
+  margin-top: 12px;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.pengajuan-aksi {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pengajuan-btn {
+  border: none;
+  border-radius: 9px;
+  padding: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pengajuan-btn.revisi {
+  background: #fff0eb;
+  color: #d56b47;
+}
+
+.pengajuan-btn.verifikasi {
+  background: #21965a;
+  color: #fff;
+}
+
+.pengajuan-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1100px) {
+  .pengajuan-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .pengajuan-summary {
+    grid-template-columns: 1fr;
+  }
+}

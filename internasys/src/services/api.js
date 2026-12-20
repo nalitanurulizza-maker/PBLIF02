@@ -9,10 +9,6 @@ export function ambilSession() {
   }
 }
 
-// Panggil API dengan token login.
-// - json: kirim data JSON
-// - form: kirim FormData (dipakai kalau ada file)
-// Mengembalikan isi balasan, atau melempar Error berisi pesan yang bisa ditampilkan.
 export async function panggilApi(path, { method = "GET", json, form } = {}) {
   const session = ambilSession();
   const headers = {};
@@ -59,4 +55,52 @@ export async function bukaDokumen(id) {
 
   const blob = await response.blob();
   window.open(URL.createObjectURL(blob), "_blank");
+}
+
+export async function bukaBukti(id) {
+  const session = ambilSession();
+  const response = await fetch(`${API_URL}/pengajuan/${id}/bukti`, {
+    headers: { Authorization: `Bearer ${session?.token}` },
+  });
+
+  if (!response.ok) throw new Error("Bukti penerimaan tidak dapat dibuka.");
+
+  const blob = await response.blob();
+  window.open(URL.createObjectURL(blob), "_blank");
+}
+
+// Ambil gambar dari API (butuh token). Mengembalikan Blob, atau null bila 404.
+async function ambilBlob(path) {
+  const session = ambilSession();
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      headers: { Authorization: `Bearer ${session?.token}` },
+    });
+  } catch {
+    throw new Error("Tidak dapat terhubung ke server.");
+  }
+
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error("Gagal mengambil gambar.");
+  return response.blob();
+}
+
+// QR TTE koordinator dari sebuah pengajuan, sebagai data URL (untuk dicetak di borang)
+export async function ambilQrTteBorang(idPengajuan) {
+  const blob = await ambilBlob(`/tte/pengajuan/${idPengajuan}`);
+  if (!blob) return "";
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+// Pratinjau QR TTE milik koordinator yang login (URL objek, atau "" bila belum ada)
+export async function ambilQrTteSaya() {
+  const blob = await ambilBlob("/tte/saya/gambar");
+  return blob ? URL.createObjectURL(blob) : "";
 }

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   BriefcaseBusiness,
@@ -10,22 +9,12 @@ import {
   AlertCircle,
   ClipboardCheck,
   FileText,
+  Pencil,
 } from "lucide-react";
 
+import { panggilApi, bukaBukti } from "../../services/api";
+import { usePengajuanSaya } from "../../services/usePengajuanSaya";
 import "../../styles/KonfirmasiPenerimaan.css";
-
-const STORAGE_KEY = "internasys_pengajuan";
-
-function bacaPengajuan() {
-  try {
-    const data = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
 
 function formatTanggal(value) {
   if (!value) return "-";
@@ -48,11 +37,13 @@ const initialForm = {
 };
 
 export default function KonfirmasiPenerimaan() {
-  const [pengajuan, setPengajuan] = useState(bacaPengajuan);
+  const { data: pengajuan, loading, error, muat } = usePengajuanSaya();
+  const [menyimpan, setMenyimpan] = useState(false);
   const [form, setForm] = useState(initialForm);
   const [bukti, setBukti] = useState(null);
   const [pesan, setPesan] = useState("");
   const [sukses, setSukses] = useState("");
+  const [editing, setEditing] = useState(null);
 
   const pengajuanTerverifikasi = pengajuan.filter(
     (item) =>
@@ -70,9 +61,11 @@ export default function KonfirmasiPenerimaan() {
 
   const riwayat = pengajuan.filter(sudahDikonfirmasi);
 
-  const selected = tersedia.find(
-    (item) => item.id === form.idPengajuan
-  );
+  const selected = editing
+    ? pengajuan.find((item) => item.id === editing.id) || editing
+    : tersedia.find(
+        (item) => String(item.id) === String(form.idPengajuan)
+      );
 
   const updateForm = (e) => {
     const { name, value } = e.target;
@@ -86,7 +79,7 @@ export default function KonfirmasiPenerimaan() {
     setSukses("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!selected) {
@@ -97,7 +90,7 @@ export default function KonfirmasiPenerimaan() {
     if (
       !form.tanggalMulaiAktual ||
       !form.tanggalSelesaiAktual ||
-      !bukti
+      !(bukti || selected.namaBukti)
     ) {
       setPesan("Lengkapi data dan unggah bukti penerimaan.");
       return;
@@ -118,35 +111,54 @@ export default function KonfirmasiPenerimaan() {
       return;
     }
 
-    const dataBaru = pengajuan.map((item) => {
-      if (item.id !== selected.id) return item;
-
-      return {
-        ...item,
-        statusPenerimaan: "Diterima",
-        tanggalKonfirmasi: new Date().toISOString(),
-        tanggalMulaiAktual: form.tanggalMulaiAktual,
-        tanggalSelesaiAktual: form.tanggalSelesaiAktual,
-        buktiPenerimaan: bukti.name,
-      };
-    });
-
+    setMenyimpan(true);
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(dataBaru)
-      );
+      const data = new FormData();
+      data.append("tanggalMulaiAktual", form.tanggalMulaiAktual);
+      data.append("tanggalSelesaiAktual", form.tanggalSelesaiAktual);
+      if (bukti) data.append("bukti", bukti);
 
-      setPengajuan(dataBaru);
+      await panggilApi(`/pengajuan/${selected.id}/konfirmasi`, {
+        method: "PUT",
+        form: data,
+      });
+
+      const mengedit = Boolean(editing);
+      await muat();
       setForm(initialForm);
       setBukti(null);
+      setEditing(null);
       setPesan("");
       setSukses(
-        "Konfirmasi penerimaan berhasil disimpan. Data sudah tersedia untuk rekap Koordinator Magang."
+        mengedit
+          ? "Perubahan konfirmasi penerimaan berhasil disimpan."
+          : "Konfirmasi penerimaan berhasil disimpan. Data sudah tersedia untuk rekap Koordinator Magang."
       );
-    } catch {
-      setPesan("Gagal menyimpan konfirmasi. Coba kembali.");
+    } catch (err) {
+      setPesan(err.message);
+    } finally {
+      setMenyimpan(false);
     }
+  };
+
+  const mulaiEdit = (item) => {
+    setEditing(item);
+    setForm({
+      idPengajuan: item.id,
+      tanggalMulaiAktual: String(item.tanggalMulaiAktual || "").slice(0, 10),
+      tanggalSelesaiAktual: String(item.tanggalSelesaiAktual || "").slice(0, 10),
+    });
+    setBukti(null);
+    setPesan("");
+    setSukses("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const batalEdit = () => {
+    setEditing(null);
+    setForm(initialForm);
+    setBukti(null);
+    setPesan("");
   };
 
   const inputStyle = {
@@ -162,6 +174,8 @@ export default function KonfirmasiPenerimaan() {
 
   return (
     <div className="konfirmasi-page">
+      {loading && <p>Memuat data dari server...</p>}
+      {error && <p style={{ color: "#dc2626" }}>{error}</p>}
       <div className="konfirmasi-heading">
         <div>
           <h1>Konfirmasi Penerimaan Magang</h1>
@@ -225,7 +239,7 @@ export default function KonfirmasiPenerimaan() {
             Data Pengajuan Magang
           </h2>
 
-          {tersedia.length === 0 ? (
+          {!editing && tersedia.length === 0 ? (
             <div className="konfirmasi-empty">
               <Info size={36} />
               <h3>Tidak Ada Pengajuan yang Dapat Dikonfirmasi</h3>
@@ -236,6 +250,13 @@ export default function KonfirmasiPenerimaan() {
             </div>
           ) : (
             <>
+              {editing ? (
+                <div className="konfirmasi-note">
+                  Mode edit: Anda sedang mengubah konfirmasi{" "}
+                  <strong>{editing.kode}</strong>. Kosongkan pilihan file
+                  bukti bila tidak ingin menggantinya.
+                </div>
+              ) : (
               <label className="konfirmasi-field">
                 <span>Pilih Pengajuan Magang</span>
 
@@ -252,11 +273,12 @@ export default function KonfirmasiPenerimaan() {
 
                   {tersedia.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.id} — {item.perusahaan}
+                      {item.kode} — {item.perusahaan}
                     </option>
                   ))}
                 </select>
               </label>
+              )}
 
               {selected && (
                 <div className="konfirmasi-selected">
@@ -353,6 +375,10 @@ export default function KonfirmasiPenerimaan() {
                 <strong>
                   {bukti
                     ? bukti.name
+                    : editing
+                    ? `Bukti saat ini: ${
+                        editing.namaBukti || "belum ada"
+                      } (klik untuk mengganti)`
                     : "Pilih dokumen bukti penerimaan"}
                 </strong>
 
@@ -413,21 +439,22 @@ export default function KonfirmasiPenerimaan() {
             <button
               type="button"
               className="konfirmasi-reset"
-              onClick={() => {
-                setForm(initialForm);
-                setBukti(null);
-                setPesan("");
-              }}
+              onClick={batalEdit}
             >
-              Reset
+              {editing ? "Batal Edit" : "Reset"}
             </button>
 
             <button
               type="submit"
               className="konfirmasi-submit"
+              disabled={menyimpan}
             >
               <CheckCircle2 size={18} />
-              Simpan Konfirmasi Penerimaan
+              {menyimpan
+                ? "Menyimpan..."
+                : editing
+                ? "Simpan Perubahan"
+                : "Simpan Konfirmasi Penerimaan"}
             </button>
           </div>
         )}
@@ -453,6 +480,7 @@ export default function KonfirmasiPenerimaan() {
                   <th>Tanggal Konfirmasi</th>
                   <th>Bukti Penerimaan</th>
                   <th>Status</th>
+                  <th>Aksi</th>
                 </tr>
               </thead>
 
@@ -460,17 +488,66 @@ export default function KonfirmasiPenerimaan() {
                 {riwayat.map((item) => (
                   <tr key={item.id}>
                     <td className="konfirmasi-id">
-                      {item.id}
+                      {item.kode}
                     </td>
                     <td>{item.perusahaan}</td>
                     <td>
                       {formatTanggal(item.tanggalKonfirmasi)}
                     </td>
-                    <td>{item.buktiPenerimaan || "-"}</td>
+                    <td>
+                      {item.namaBukti ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            bukaBukti(item.id).catch((err) =>
+                              setPesan(err.message)
+                            )
+                          }
+                          style={{
+                            background: "none",
+                            border: "none",
+                            color: "#2563eb",
+                            cursor: "pointer",
+                            textDecoration: "underline",
+                            padding: 0,
+                            font: "inherit",
+                            textAlign: "left",
+                          }}
+                        >
+                          {item.namaBukti}
+                        </button>
+                      ) : (
+                        <span style={{ color: "#b45309" }}>
+                          Belum diunggah
+                        </span>
+                      )}
+                    </td>
                     <td>
                       <span className="konfirmasi-badge">
                         Diterima
                       </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => mulaiEdit(item)}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "7px 12px",
+                          borderRadius: 8,
+                          border: "1px solid #bfdbfe",
+                          background: "#eff6ff",
+                          color: "#1d4ed8",
+                          fontWeight: 600,
+                          fontSize: 12,
+                          cursor: "pointer",
+                        }}
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 ))}

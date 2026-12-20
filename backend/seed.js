@@ -4,8 +4,8 @@ const db = require('./db');
 const PASSWORD_MAHASISWA = 'mahasiswa123';
 
 const koordinator = [
-  { nama: 'Koordinator 1', identitas: '198001012005011001', password: 'koordinator123' },
-  { nama: 'Koordinator 2', identitas: '198502022010012002', password: 'koordinator123' },
+  { nama: 'Ummul Fitri Afifah, S.Kom., M.MSI.', identitas: '198001012005011001', password: 'koordinator123' },
+  { nama: 'Maria Evita Sari, S.Pd., M.Hum.', identitas: '198502022010012002', password: 'koordinator123' },
 ];
 
 (async () => {

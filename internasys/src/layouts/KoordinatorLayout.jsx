@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   Outlet,
@@ -13,7 +12,7 @@ import {
   ClipboardList,
   Building2,
   FileBarChart,
-  Bell,
+  QrCode,
   ChevronDown,
   Menu,
   X,
@@ -23,11 +22,25 @@ import {
 } from "lucide-react";
 
 import Footer from "../components/Footer";
+import NotifikasiBell from "../components/NotifikasiBell";
+import { ambilSession } from "../services/api";
 import "../styles/DashboardAdmin.css";
 
 export default function KoordinatorLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const tanggalHariIni = new Date().toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  const nama = ambilSession()?.nama || "Koordinator Magang";
+  const inisial = nama
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((k) => k[0].toUpperCase())
+    .join("");
 
   const menuItems = [
     {
@@ -54,6 +67,11 @@ export default function KoordinatorLayout() {
       name: "Rekap Magang",
       icon: FileBarChart,
       path: "/koordinator/rekap",
+    },
+    {
+      name: "QR TTE",
+      icon: QrCode,
+      path: "/koordinator/tte",
     },
   ];
 
@@ -122,11 +140,11 @@ export default function KoordinatorLayout() {
         <div className="admin-sidebar-bottom">
           <div className="admin-sidebar-profile">
             <div className="admin-profile-avatar">
-              KM
+              {inisial}
             </div>
 
             <div>
-              <strong>Koordinator Magang</strong>
+              <strong>{nama}</strong>
               <span>Koordinator</span>
             </div>
           </div>
@@ -184,29 +202,18 @@ export default function KoordinatorLayout() {
           <div className="admin-topbar-right">
             <div className="admin-date">
               <CalendarDays size={17} />
-              <span>10 Oktober 2026</span>
+              <span>{tanggalHariIni}</span>
             </div>
 
-            <button
-              className="admin-notification"
-              aria-label="Notifikasi"
-              onClick={() =>
-                alert(
-                  "Halaman notifikasi belum diimplementasikan."
-                )
-              }
-            >
-              <Bell size={20} />
-              <span className="notification-dot"></span>
-            </button>
+            <NotifikasiBell className="admin-notification" />
 
             <div className="admin-topbar-profile">
               <div className="admin-profile-avatar">
-                KM
+                {inisial}
               </div>
 
               <div>
-                <strong>Koordinator Magang</strong>
+                <strong>{nama}</strong>
                 <span>Koordinator</span>
               </div>
 

@@ -102,29 +102,25 @@
 }
 
 .home-login-link {
-  color: #0b2a5b;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.home-register-link {
   display: flex;
   align-items: center;
-  gap: 9px;
+  justify-content: center;
 
-  padding: 13px 20px;
+  padding: 13px 28px;
   border-radius: 9px;
 
   color: white;
   background: #0a7bbd;
+  box-shadow: 0 8px 20px rgba(10, 123, 189, 0.25);
 
   font-size: 12px;
   font-weight: 700;
   transition: 0.2s;
 }
 
-.home-register-link:hover {
+.home-login-link:hover {
   background: #086099;
+  transform: translateY(-2px);
 }
 
 .home-menu-toggle,
@@ -984,7 +980,16 @@
   }
 
   .home-mobile-actions a {
-    color: #0a7bbd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 13px 20px;
+    border-radius: 9px;
+
+    color: white;
+    background: #0a7bbd;
+
     font-size: 13px;
     font-weight: 700;
   }
@@ -1200,8 +1205,7 @@
 
 .home-primary-btn svg,
 .home-outline-btn svg,
-.home-cta-button svg,
-.home-register-link svg {
+.home-cta-button svg {
   transition: transform 0.25s ease;
 }
 
@@ -1212,10 +1216,6 @@
 
 .home-outline-btn:hover svg {
   transform: translateX(4px);
-}
-
-.home-register-link:hover svg {
-  transform: translate(3px, -3px);
 }
 
 .home-feature-icon,
